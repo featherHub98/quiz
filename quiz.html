@@ -8,7 +8,7 @@
        
 </body>
 <script>
-    let msg =[];
+    
     for(let i=0 ; i<3;i++){
         let span = document.createElement("span");
         span.id=`s${i+1}`;
@@ -48,7 +48,7 @@
             let myChecked = Array.from(myinputs).filter(inp=>{ return inp.checked});
             let myLabels = sp.querySelectorAll('label');
             let showingLabels = [];
-            msg[index]="";
+            let msg ="";
             myLabels.forEach(lb=>{
                myChecked.forEach(myc=>{
                 if(myc.checked && myc.id == lb.htmlFor) showingLabels.push(lb); 
@@ -56,12 +56,22 @@
             })
             console.log(showingLabels);
              
+             /*for(let i=0 ; i<showingLabels.length;i++){
+               if (msg === "") {msg = msg+showingLabels[i].textContent}
+               else {msg = msg + " and "+showingLabels[i].textContent}
+               console.log(msg);
+               
+             }
+             if(msg !== "")alert (small.textContent + " the user responded by: "+ msg)*/
             showingLabels.forEach((sl,index)=>{
+              
                if(showingLabels[index]!==undefined){
-                msg[index]===""?msg[index] = showingLabels[index].textContent:msg[index]= msg[index]+" and "+showingLabels[index].textContent;
+                msg===""?msg = msg + showingLabels[index].textContent:msg= msg+" and "+showingLabels[index].textContent;
                } 
-            });
-         if(showingLabels[index]!==undefined)  alert(small.textContent +" the user responsed by: "+msg[index]);
+               
+               
+            });  
+         if(msg!=="")  alert(small.textContent +" the user responsed by: "+msg);
 
          });
         }
