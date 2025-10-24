@@ -2,82 +2,112 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Quiz from JSON File</title>
 </head>
 <body>
-       
+    <div id="quiz-container">
+        <!-- Questions will be loaded here dynamically -->
+    </div>
 </body>
 <script>
-    
-    for(let i=0 ; i<3;i++){
-        let span = document.createElement("span");
-        span.id=`s${i+1}`;
-        let small = document.createElement("small");
-        small.innerText = "Question " + (i+1);
-        span.appendChild(small);
-         span.appendChild(document.createElement("br"));
-        document.body.appendChild(span) ;
-
-        document.body.appendChild(document.createElement("br"));
-       for(let j=0; j<3;j++){
-        let label = document.createElement("label");
-        label.textContent=`reponse ${j+1}`;
-        let input = document.createElement("input");
-        input.type = "radio";
-        input.id =`i${j+1}${i+1}`;
-        label.htmlFor = `i${j+1}${i+1}`;
-        if (j===0) input.style.marginTop = "20px";
-        if (j===2) input.style.marginBottom = "10px";
-        input.appendChild(document.createElement("br"));
+    // Function to create the quiz from JSON data
+    function createQuizFromJSON(questions) {
+        const container = document.getElementById('quiz-container');
         
-        span.appendChild(input);
-        span.appendChild(label);
-        span.appendChild(document.createElement("br"));
+        // Clear any existing content
+        container.innerHTML = '';
         
-       }
-     
+        questions.forEach((question, index) => {
+            let span = document.createElement("span");
+            span.id = `s${question.id}`;
+            
+            let small = document.createElement("small");
+            small.innerText = question.question;
+            span.appendChild(small);
+            span.appendChild(document.createElement("br"));
+            
+            container.appendChild(span);
+            container.appendChild(document.createElement("br"));
+            
+            question.answers.forEach((answer, j) => {
+                let label = document.createElement("label");
+                label.textContent = answer;
+                
+                let input = document.createElement("input");
+                input.type = "radio";
+                input.name = `q${question.id}`; // Group by question
+                input.id = `i${j+1}${question.id}`;
+                input.value = answer;
+                
+                label.htmlFor = `i${j+1}${question.id}`;
+                
+                if (j === 0) input.style.marginTop = "20px";
+                if (j === question.answers.length - 1) input.style.marginBottom = "10px";
+                
+                span.appendChild(input);
+                span.appendChild(label);
+                span.appendChild(document.createElement("br"));
+            });
+        });
+        
+        // Create and add the check answer button
+        let btn = document.createElement('button');
+        btn.textContent = 'Check Answer';
+        btn.addEventListener('click', function() {
+            let mySpans = document.querySelectorAll('span');
+            
+            mySpans.forEach((sp, index) => {
+                let small = sp.querySelector('small');
+                let myinputs = sp.querySelectorAll('input');
+                let myChecked = Array.from(myinputs).filter(inp => inp.checked);
+                let myLabels = sp.querySelectorAll('label');
+                let showingLabels = [];
+                let msg = "";
+                console.log(questions[index].right_answer);
+                myLabels.forEach(lb => {
+                    myChecked.forEach(myc => {
+                        if (myc.checked && myc.id == lb.htmlFor &&questions[index].right_answer === myc.value) {
+                            showingLabels.push("you got it right!");
+                        }
+                        else if (myc.checked && myc.id == lb.htmlFor &&questions[index].right_answer !== myc.value) {
+                            showingLabels.push("you got it wrong!");
+                        };
+                        
+                    });
+                });
+                
+                showingLabels.forEach((sl, idx) => {
+                    if (showingLabels[idx] !== undefined) {
+                        msg === "" 
+                            ? msg = msg + showingLabels[idx] 
+                            : msg = msg + " and " + showingLabels[idx];
+                    }
+                });
+                
+                if (msg !== "") {
+                    alert(small.textContent + " the user responded by: " + msg);
+                }
+            });
+        });
+        
+        container.appendChild(btn);
     }
-     let btn= document.createElement('button');
-       btn.textContent= 'check answer';
-        btn.addEventListener('click',function() { 
-        let mySpans = document.querySelectorAll('span');
-        console.log(mySpans);
-         mySpans.forEach((sp,index)=>{
-            let small = sp.querySelector('small');
-            let myinputs = sp.querySelectorAll('input');
-            let myChecked = Array.from(myinputs).filter(inp=>{ return inp.checked});
-            let myLabels = sp.querySelectorAll('label');
-            let showingLabels = [];
-            let msg ="";
-            myLabels.forEach(lb=>{
-               myChecked.forEach(myc=>{
-                if(myc.checked && myc.id == lb.htmlFor) showingLabels.push(lb); 
-               })
-            })
-            console.log(showingLabels);
-             
-             /*for(let i=0 ; i<showingLabels.length;i++){
-               if (msg === "") {msg = msg+showingLabels[i].textContent}
-               else {msg = msg + " and "+showingLabels[i].textContent}
-               console.log(msg);
-               
-             }
-             if(msg !== "")alert (small.textContent + " the user responded by: "+ msg)*/
-            showingLabels.forEach((sl,index)=>{
-              
-               if(showingLabels[index]!==undefined){
-                msg===""?msg = msg + showingLabels[index].textContent:msg= msg+" and "+showingLabels[index].textContent;
-               } 
-               
-               
-            });  
-         if(msg!=="")  alert(small.textContent +" the user responsed by: "+msg);
 
-         });
-        }
-    );
-       document.body.appendChild(btn);
-       
-       
+    // Load questions from external JSON file
+    fetch('./Questions.json')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(data => {
+            createQuizFromJSON(data);
+        })
+        .catch(error => {
+            console.error('Error loading questions:', error);
+            document.getElementById('quiz-container').innerHTML = 
+                '<p>Error loading questions. Please check if Questions.json exists.</p>';
+        });
 </script>
 </html>
